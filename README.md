@@ -230,6 +230,14 @@ python -m pytest
 
 ---
 
+## Development and Validation
+
+I built the retrieval and generation pipeline, then used Claude and Codex as independent reviewers to examine failure paths, grounding behavior, and API compatibility. Suggested changes were validated through source inspection, dependency checks, runtime experiments, and automated tests.
+
+The review process identified and corrected an OpenAI SDK incompatibility, missing-key handling, citation validation weaknesses, Docker packaging issues, and an undersized document corpus.
+
+---
+
 ## Configuration
 
 ```text
