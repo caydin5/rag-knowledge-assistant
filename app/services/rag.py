@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import os
-import re
 from typing import Callable
 
 from app.schemas import AskResponse, SearchResponse, SourceSnippet
@@ -143,14 +142,16 @@ def to_source_snippets(retrieved: list[RetrievedChunk]) -> list[SourceSnippet]:
 
 
 def _has_citations(answer: str, sources: list[SourceSnippet]) -> bool:
-    """Check whether the answer references at least one source ID.
+    """Check whether the answer cites at least one retrieved source.
 
-    Returns True if any [S1], [S2], etc. tag from the source list
-    appears in the generated answer text.
+    Only exact bracketed tags matching retrieved sources count.
+    For example, if sources contain S1 and S2, only ``[S1]`` and
+    ``[S2]`` are accepted — bare ``S1`` or unknown ``[S99]`` are not.
     """
 
     for source in sources:
-        if source.source_id in answer:
+        if f"[{source.source_id}]" in answer:
             return True
 
-    return bool(re.search(r"\[S\d+\]", answer))
+    return False
+

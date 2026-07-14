@@ -45,7 +45,7 @@ The goal is not to train a model from scratch. The goal is to show a clean LLM a
 - Source snippets with scores, document IDs, and excerpts
 - Retrieval-only `/search` endpoint
 - Retrieval + generation `/ask` endpoint
-- Unit and API tests with pytest
+- Unit and API tests with pytest (30 tests)
 
 ---
 

@@ -103,3 +103,51 @@ def test_ask_without_citations_returns_grounded_false(rag_service: RAGService):
 
     assert response.grounded is False
     assert response.sources  # sources were retrieved but not cited
+
+
+def test_ask_with_bare_source_id_returns_grounded_false(rag_service: RAGService):
+    """Bare source IDs like 'S1' without brackets should not count as citations."""
+
+    from app.services.llm import AnswerResult
+
+    class BareCitationGenerator:
+        def generate(self, *, question, sources):
+            return AnswerResult(
+                answer="According to S1, you should use the workspace API.",
+                model="fake-llm",
+                answer_mode="test",
+            )
+
+    rag_service.answer_generator_factory = BareCitationGenerator
+
+    response = rag_service.ask(
+        question="How do I create a workspace for a new customer?",
+        top_k=2,
+        min_score=0.05,
+    )
+
+    assert response.grounded is False
+
+
+def test_ask_with_unknown_citation_returns_grounded_false(rag_service: RAGService):
+    """Unknown citation tags like [S99] should not count as grounded."""
+
+    from app.services.llm import AnswerResult
+
+    class UnknownCitationGenerator:
+        def generate(self, *, question, sources):
+            return AnswerResult(
+                answer="The workspace API requires auth [S99].",
+                model="fake-llm",
+                answer_mode="test",
+            )
+
+    rag_service.answer_generator_factory = UnknownCitationGenerator
+
+    response = rag_service.ask(
+        question="How do I create a workspace for a new customer?",
+        top_k=2,
+        min_score=0.05,
+    )
+
+    assert response.grounded is False
